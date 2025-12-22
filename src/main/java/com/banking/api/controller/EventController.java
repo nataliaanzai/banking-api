@@ -26,7 +26,7 @@ public class EventController {
     }
 
     @PostMapping("/event")
-    public ResponseEntity<EventResponse> processEvent(@RequestBody EventRequest request) {
+    public ResponseEntity<Object> processEvent(@RequestBody EventRequest request) {
         return switch (request.getType()) {
             case "deposit"  -> handleDeposit(request);
             case "withdraw" -> handleWithdraw(request);
@@ -35,7 +35,7 @@ public class EventController {
         };
     }
 
-    private ResponseEntity<EventResponse> handleDeposit(EventRequest request) {
+    private ResponseEntity<Object> handleDeposit(EventRequest request) {
         var destination = accountService.deposit(request.getDestination(), request.getAmount());
 
         var response = new EventResponse(null, new AccountDTO(destination.getId(), destination.getBalance()));
@@ -43,11 +43,11 @@ public class EventController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    private ResponseEntity<EventResponse> handleWithdraw(EventRequest request) {
+    private ResponseEntity<Object> handleWithdraw(EventRequest request) {
         var origin = accountService.withdraw(request.getOrigin(), request.getAmount());
 
         if (origin == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(0);
         }
 
         var response = new EventResponse(new AccountDTO(origin.getId(), origin.getBalance()), null);
@@ -55,11 +55,11 @@ public class EventController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    private ResponseEntity<EventResponse> handleTransfer(EventRequest request) {
+    private ResponseEntity<Object> handleTransfer(EventRequest request) {
         var transferResult = accountService.transfer(request.getOrigin(), request.getDestination(), request.getAmount());
 
         if (transferResult == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(0);
         }
 
         var origin = transferResult.get("origin");
