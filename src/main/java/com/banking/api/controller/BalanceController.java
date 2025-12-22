@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class BalanceController {
+
     private final AccountService accountService;
 
     public BalanceController(AccountService accountService) {
