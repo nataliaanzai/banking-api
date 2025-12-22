@@ -26,10 +26,6 @@ class EventControllerTest {
     @MockitoBean
     private AccountService accountService;
 
-    @BeforeEach
-    void setUp() {
-    }
-
     @Test
     void testReset() throws Exception {
         mockMvc.perform(post("/reset"))
