@@ -4,6 +4,7 @@ import com.banking.api.dto.EventRequest;
 import com.banking.api.dto.EventResponse;
 import com.banking.api.dto.EventResponse.AccountDTO;
 import com.banking.api.service.AccountService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,52 +36,39 @@ public class EventController {
     }
 
     private ResponseEntity<EventResponse> handleDeposit(EventRequest request) {
-        var destination = accountService.deposit(
-                request.getDestination(),
-                request.getAmount());
+        var destination = accountService.deposit(request.getDestination(), request.getAmount());
 
-        var response = new EventResponse();
-        response.setDestination(
-                new AccountDTO(destination.getId(), destination.getBalance()));
+        var response = new EventResponse(null, new AccountDTO(destination.getId(), destination.getBalance()));
 
-        return ResponseEntity.status(201).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     private ResponseEntity<EventResponse> handleWithdraw(EventRequest request) {
-        var origin = accountService.withdraw(
-                request.getOrigin(),
-                request.getAmount());
+        var origin = accountService.withdraw(request.getOrigin(), request.getAmount());
 
         if (origin == null) {
-            return ResponseEntity.status(404).body(null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
 
-        var response = new EventResponse();
-        response.setOrigin(
-                new AccountDTO(origin.getId(), origin.getBalance()));
+        var response = new EventResponse(new AccountDTO(origin.getId(), origin.getBalance()), null);
 
-        return ResponseEntity.status(201).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     private ResponseEntity<EventResponse> handleTransfer(EventRequest request) {
-        var transferResult = accountService.transfer(
-                request.getOrigin(),
-                request.getDestination(),
-                request.getAmount());
+        var transferResult = accountService.transfer(request.getOrigin(), request.getDestination(), request.getAmount());
 
         if (transferResult == null) {
-            return ResponseEntity.status(404).body(null);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
 
         var origin = transferResult.get("origin");
         var destination = transferResult.get("destination");
 
-        var response = new EventResponse();
-        response.setOrigin(
-                new AccountDTO(origin.getId(), origin.getBalance()));
-        response.setDestination(
+        var response = new EventResponse(
+                new AccountDTO(origin.getId(), origin.getBalance()),
                 new AccountDTO(destination.getId(), destination.getBalance()));
 
-        return ResponseEntity.status(201).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }
