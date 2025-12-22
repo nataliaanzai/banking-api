@@ -2,7 +2,7 @@ package com.banking.api.model;
 
 public class Account {
 
-    private String id;
+    private final String id;
     private int balance;
 
     public Account(String id, int balance) {
