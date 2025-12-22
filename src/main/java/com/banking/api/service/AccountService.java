@@ -52,7 +52,7 @@ public class AccountService {
 
         var destination = deposit(destinationId, amount);
 
-        Map<String, Account> result = new HashMap<>();
+        var result = new HashMap<String, Account>();
         result.put("origin", origin);
         result.put("destination", destination);
 
